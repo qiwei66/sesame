@@ -21,6 +21,7 @@ sesame
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/macOS-13%2B-black.svg" alt="macOS 13+">
   <a href="https://github.com/qiwei66/sesame/releases/latest"><img src="https://img.shields.io/github/v/release/qiwei66/sesame" alt="Release"></a>
+  <a href="https://github.com/qiwei66/homebrew-tap"><img src="https://img.shields.io/badge/brew-qiwei66%2Ftap%2Fsesame-FBB040?logo=homebrew&logoColor=white" alt="brew install qiwei66/tap/sesame"></a>
   <img src="https://img.shields.io/badge/index-local%20only-2ea44f.svg" alt="Index stays on your Mac">
 </p>
 
@@ -41,6 +42,12 @@ Your AI builds dashboards, reports, decks, sites and pull requests. A week later
 Sesame keeps a local library of every artifact your AI delivered, so a few words bring it back: the artifact itself, not the chat it came from.
 
 Session viewers show you the conversation. Sesame opens what the conversation produced.
+
+## Why
+
+- **Chats are the wrong index.** You remember *what* the agent made ("the trading dashboard", "yesterday's report"), not which of 40 sessions made it or what port it ran on.
+- **Search should hit the artifact, not the transcript.** Grepping `~/.claude/projects` finds the sentence where a link was mentioned; Sesame resolves it to the thing itself (a local service, a Claude page, a PR, a file) and opens it.
+- **It should cost nothing to keep.** No account, no upload, no agent changes: Sesame reads the history Claude Code and Codex already write.
 
 ## What it does
 
@@ -143,6 +150,13 @@ open ~/Applications/Sesame.app
 
 `make uninstall` removes it and keeps your settings. The hot key is ⌥⇧Space; switch to ⌘Space in Settings › Hot key.
 
+## 30-second quickstart
+
+1. `brew install qiwei66/tap/sesame && sesame`. On first launch Sesame indexes your existing Claude Code and Codex history and shows how many artifacts it found.
+2. Press **⌥⇧Space** and type a few letters of something your agent built, e.g. `dash`. Results appear as you type.
+3. **↑ ↓** to pick, **↵** to open. Or hold ⌥⇧Space and say "open yesterday's report", then let go.
+4. Run `va doctor` in a terminal if anything looks off: it checks Node, the index, the model setup and which app holds the hot key.
+
 ## Use it in Claude Code
 
 Sesame also runs inside Claude Code as a plugin. Ask in plain words in any session and Claude looks it up in your
@@ -172,6 +186,20 @@ Already installed the app with Homebrew or `make install`? Its `va` works as an 
 Three tools: `search_artifacts` (title, type, link, time and source session of each match), `open_artifact` and
 `artifact_stats`. Any other MCP client can run the same server with `va mcp`; see [docs/mcp.md](docs/mcp.md).
 
+## How it works
+
+```
+~/.claude/projects/**/*.jsonl ─┐                          ┌─ Sesame.app (menu bar, hot key, voice)
+                               ├─► va index ─► items.json ─┤
+~/.codex/sessions/**/*.jsonl ──┘   (incremental,           └─ va mcp (Claude Code plugin / any MCP client)
+                                    read-only)
+```
+
+1. **Index.** `va index` reads Claude Code and Codex transcripts incrementally by byte offset and keeps what the agent *delivered*: local services, Claude pages, PRs, sites, online docs and files. Links with auth parameters are flagged and stripped. The index lives in `~/Library/Application Support/Sesame`.
+2. **Search.** Every keystroke runs a local ranked search over titles and keywords; no model is involved, so results show up with the first letters.
+3. **Understand (optional).** For vaguer sentences, Sesame can ask a model you configure (any OpenAI-compatible endpoint; Ollama and LM Studio work without a key). It only sees your sentence and short candidate summaries, never full links or paths.
+4. **Open.** The Swift app talks to the TypeScript core over JSON-RPC on stdio ([docs/rpc.md](docs/rpc.md)) and opens the match in the right place: browser, Finder or the app that owns it.
+
 ## Privacy
 
 - The index stays on your Mac (`~/Library/Application Support/Sesame`) and is never uploaded.
@@ -180,6 +208,20 @@ Three tools: `search_artifacts` (title, type, link, time and source session of e
   decide, each candidate's type, title and a few keywords. Never full links, file paths or your clipboard.
 - In Claude Code, the matches you ask about (title, type, link, time) go to the model of that conversation, the same
   one you are already talking to. Nothing goes anywhere else.
+
+## FAQ
+
+**Does it work without a model or an API key?** Yes. Names and "open …" are answered from the local index. A model only helps with vague sentences and system actions.
+
+**Which agents does it read?** Claude Code (`~/.claude/projects`) and Codex (`~/.codex/sessions`), read-only. Each source is one small file in [`src/sources/`](src/sources/); PRs for other agents are welcome.
+
+**Does it upload my history?** No. The index stays on your Mac. See [Privacy](#privacy) for exactly what a configured model receives.
+
+**Is there a Linux or Windows version?** Not yet. Sesame targets macOS 13+.
+
+**Will it fight Spotlight or Raycast for the hot key?** The default is ⌥⇧Space. If you switch to ⌘Space, `va doctor` tells you which app already holds it; Sesame never changes another app's settings.
+
+**Is it affiliated with Anthropic or OpenAI?** No, it's an independent open-source project.
 
 ## More
 
