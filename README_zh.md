@@ -4,6 +4,8 @@
 
 <h1 align="center">Sesame（芝麻）</h1>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-qiwei66-sesame-d8268900/badge.svg)](https://www.tensorblock.co/mcp/servers/github-qiwei66-sesame-d8268900)
+
 <p align="center"><b>别再翻会话了。</b><br>你的 AI 产物库：说一句话，就能找回 Claude Code、Codex 交付过的任何产物。</p>
 
 <div align="center">

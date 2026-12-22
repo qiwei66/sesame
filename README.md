@@ -4,6 +4,8 @@
 
 <h1 align="center">Sesame</h1>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-qiwei66-sesame-d8268900/badge.svg)](https://www.tensorblock.co/mcp/servers/github-qiwei66-sesame-d8268900)
+
 <p align="center"><b>Stop digging through chats.</b><br>Your library of AI creations: say a sentence and get back anything Claude Code or Codex delivered.</p>
 
 <div align="center">
